@@ -20,10 +20,12 @@ feed entries specific to the selected feed.
 Status Codes
 * _OK_: Update went fine and data was retrieved. The library may still 
   return empty data, for example because no entries fulfilled the filter 
-  criteria.
-* _OK_NO_DATA_: Update went fine but no data was retrieved, for example 
-  because the server indicated that there was not update since the last request.
-* _ERROR_: Something went wrong during the update
+  criteria. Malformed features in the feed are skipped with a warning.
+* _OK_NO_DATA_: Update went fine but no data was retrieved, because the server 
+  responded with HTTP 304 (not modified) since the last request.
+* _ERROR_: Something went wrong during the update, for example the feed could 
+  not be requested, the server returned an error status, or the response is 
+  not a valid GeoJSON `Feature` or `FeatureCollection`.
 
 **Parameters**
 
@@ -63,6 +65,29 @@ Status Codes
 | Radius            | `filter_radius`            | Radius in kilometers around the home coordinates in which events from feed are included. |
 | Minimum Magnitude | `filter_minimum_magnitude` | Minimum magnitude as float value. Only event with a magnitude equal or above this value are included. |
 
+**Overriding Filters**
+
+Calling `update_override` instead of `update` applies filters for that update only,
+overriding the filters the feed was created with. It accepts:
+
+* `UsgsFeedFilterDefinition(radius=..., minimum_magnitude=...)`: overrides the radius and/or the minimum magnitude. A value left as `None` keeps the feed's own setting.
+* `GeoJsonFeedFilterDefinition(radius=...)`: overrides the radius only.
+* A dict such as `{"minimum_magnitude": 4.0}`: overrides the minimum magnitude only.
+
+```python
+from aio_geojson_usgs_earthquakes import UsgsFeedFilterDefinition
+
+status, entries = await feed.update_override(
+    UsgsFeedFilterDefinition(radius=100.0, minimum_magnitude=2.5)
+)
+```
+
+**Geometries**
+
+The events in USGS feeds are point geometries. `coordinates` is the location of the event,
+and `distance_to_home` is the distance from the home coordinates to that location.
+Entries without a geometry are removed by the filters.
+
 
 **Example**
 ```python
@@ -81,7 +106,7 @@ async def main() -> None:
             websession,
             (21.3, -157.8),
             "past_day_all_earthquakes",
-            filter_radius=5000,
+            filter_radius=500,
             filter_minimum_magnitude=4.0,
         )
         status, entries = await feed.update()
@@ -89,7 +114,7 @@ async def main() -> None:
         print(entries)
 
 
-asyncio.get_event_loop().run_until_complete(main())
+asyncio.run(main())
 ```
 
 ## Feed entry properties
