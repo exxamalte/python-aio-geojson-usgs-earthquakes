@@ -1,6 +1,5 @@
 """Test for the USGS Earthquake Hazards Program feed."""
 
-import asyncio
 from datetime import UTC, datetime
 from http import HTTPStatus
 
@@ -26,7 +25,7 @@ async def test_update_ok(mock_aiointercept):
         body=load_fixture("earthquakes-1.json"),
     )
 
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         feed = UsgsEarthquakeHazardsProgramFeed(
             websession, home_coordinates, "past_hour_significant_earthquakes"
         )
@@ -78,7 +77,7 @@ async def test_update_ok_with_minimum_magnitude(mock_aiointercept):
         body=load_fixture("earthquakes-1.json"),
     )
 
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         feed = UsgsEarthquakeHazardsProgramFeed(
             websession,
             home_coordinates,
@@ -114,7 +113,7 @@ async def test_empty_feed(mock_aiointercept):
         body=load_fixture("earthquakes-2.json"),
     )
 
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         feed = UsgsEarthquakeHazardsProgramFeed(
             websession, home_coordinates, "past_hour_significant_earthquakes"
         )
@@ -136,7 +135,7 @@ async def test_empty_feed(mock_aiointercept):
 async def test_invalid_feed_type():
     """Test detection of invalid feed type."""
     home_coordinates = (-31.0, 151.0)
-    async with aiohttp.ClientSession(loop=asyncio.get_running_loop()) as websession:
+    async with aiohttp.ClientSession() as websession:
         with pytest.raises(GeoJsonException):
             UsgsEarthquakeHazardsProgramFeed(websession, home_coordinates, "INVALID")
 
