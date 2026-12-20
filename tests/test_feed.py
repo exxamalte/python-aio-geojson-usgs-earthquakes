@@ -1,7 +1,7 @@
 """Test for the USGS Earthquake Hazards Program feed."""
 
 import asyncio
-import datetime
+from datetime import UTC, datetime
 from http import HTTPStatus
 
 from aio_geojson_client.consts import UPDATE_OK
@@ -50,12 +50,8 @@ async def test_update_ok(mock_aiointercept):
         assert repr(feed_entry) == "<UsgsEarthquakeHazardsProgramFeedEntry(id=1234)>"
         assert feed_entry.place == "Place 1"
         assert feed_entry.magnitude == 3.0
-        assert feed_entry.time == datetime.datetime(
-            2018, 9, 22, 8, 0, tzinfo=datetime.UTC
-        )
-        assert feed_entry.updated == datetime.datetime(
-            2018, 9, 22, 8, 30, tzinfo=datetime.UTC
-        )
+        assert feed_entry.time == datetime(2018, 9, 22, 8, 0, tzinfo=UTC)
+        assert feed_entry.updated == datetime(2018, 9, 22, 8, 30, tzinfo=UTC)
         assert feed_entry.alert == "Alert 1"
         assert feed_entry.type == "Type 1"
         assert feed_entry.status == "Status 1"

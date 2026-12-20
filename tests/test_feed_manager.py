@@ -1,7 +1,7 @@
 """Test for the USGS Earthquake Hazards Program feed manager."""
 
 import asyncio
-import datetime
+from datetime import UTC, datetime
 from http import HTTPStatus
 
 import aiohttp
@@ -58,9 +58,7 @@ async def test_feed_manager(mock_aiointercept):
         entries = feed_manager.feed_entries
         assert entries is not None
         assert len(entries) == 3
-        assert feed_manager.last_timestamp == datetime.datetime(
-            2018, 9, 22, 8, 30, tzinfo=datetime.timezone.utc
-        )
+        assert feed_manager.last_timestamp == datetime(2018, 9, 22, 8, 30, tzinfo=UTC)
         assert len(generated_entity_external_ids) == 3
         assert len(updated_entity_external_ids) == 0
         assert len(removed_entity_external_ids) == 0

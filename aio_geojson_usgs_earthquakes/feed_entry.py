@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import datetime
+from datetime import UTC, datetime
 import logging
 
 from aio_geojson_client.feed_entry import FeedEntry
@@ -59,25 +59,21 @@ class UsgsEarthquakeHazardsProgramFeedEntry(FeedEntry):
         return self._search_in_properties(ATTR_MAG)
 
     @property
-    def time(self) -> datetime:
+    def time(self) -> datetime | None:
         """Return the time when this event occurred."""
         publication_date = self._search_in_properties(ATTR_TIME)
         if publication_date:
             # Parse the date. Timestamp in microseconds from unix epoch.
-            publication_date = datetime.datetime.fromtimestamp(
-                publication_date / 1000, tz=datetime.timezone.utc
-            )
+            publication_date = datetime.fromtimestamp(publication_date / 1000, tz=UTC)
         return publication_date
 
     @property
-    def updated(self) -> datetime:
+    def updated(self) -> datetime | None:
         """Return the updated date of this entry."""
         updated_date = self._search_in_properties(ATTR_UPDATED)
         if updated_date:
             # Parse the date. Timestamp in microseconds from unix epoch.
-            updated_date = datetime.datetime.fromtimestamp(
-                updated_date / 1000, tz=datetime.timezone.utc
-            )
+            updated_date = datetime.fromtimestamp(updated_date / 1000, tz=UTC)
         return updated_date
 
     @property
