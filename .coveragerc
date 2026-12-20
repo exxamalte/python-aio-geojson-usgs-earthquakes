@@ -1,2 +1,5 @@
 [run]
 source = aio_geojson_usgs_earthquakes
+
+[report]
+fail_under = 95
