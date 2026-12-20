@@ -7,11 +7,13 @@ import logging
 
 from aio_geojson_client.exceptions import GeoJsonException
 from aio_geojson_client.feed import GeoJsonFeed
+from aio_geojson_client.filter_definition import GeoJsonFeedFilterDefinition
 from aiohttp import ClientSession
 from geojson import FeatureCollection
 
 from .consts import ATTR_ATTRIBUTION, ATTR_TITLE, FILTER_MINIMUM_MAGNITUDE, URLS
 from .feed_entry import UsgsEarthquakeHazardsProgramFeedEntry
+from .filter_definition import UsgsFeedFilterDefinition
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -62,22 +64,33 @@ class UsgsEarthquakeHazardsProgramFeed(
     def _filter_entries_override(
         self,
         entries: list[UsgsEarthquakeHazardsProgramFeedEntry],
-        filter_overrides: dict | None = None,
+        filter_overrides: dict | GeoJsonFeedFilterDefinition | None = None,
     ) -> list[UsgsEarthquakeHazardsProgramFeedEntry]:
         """Filter the provided entries."""
-        entries = super()._filter_entries_override(entries, filter_overrides)
-        filter_minimum_magnitude = (
-            filter_overrides[FILTER_MINIMUM_MAGNITUDE]
-            if filter_overrides and FILTER_MINIMUM_MAGNITUDE in filter_overrides
-            else self._filter_minimum_magnitude
-        )
+        # The parent applies the radius of any filter definition. A dict is
+        # kept for compatibility and may only override the minimum magnitude.
+        if isinstance(filter_overrides, dict):
+            filter_minimum_magnitude = filter_overrides.get(
+                FILTER_MINIMUM_MAGNITUDE, self._filter_minimum_magnitude
+            )
+            radius_overrides = None
+        else:
+            filter_minimum_magnitude = self._filter_minimum_magnitude
+            radius_overrides = filter_overrides
+            if (
+                isinstance(filter_overrides, UsgsFeedFilterDefinition)
+                and filter_overrides.minimum_magnitude is not None
+            ):
+                filter_minimum_magnitude = filter_overrides.minimum_magnitude
+        entries = super()._filter_entries_override(entries, radius_overrides)
         if filter_minimum_magnitude:
             # Return only entries that have an actual magnitude value, and
             # the value is equal or above the defined threshold.
             return list(
                 filter(
-                    lambda entry: entry.magnitude
-                    and entry.magnitude >= filter_minimum_magnitude,
+                    lambda entry: (
+                        entry.magnitude and entry.magnitude >= filter_minimum_magnitude
+                    ),
                     entries,
                 )
             )
