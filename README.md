@@ -69,20 +69,26 @@ Status Codes
 import asyncio
 from aiohttp import ClientSession
 from aio_geojson_usgs_earthquakes import UsgsEarthquakeHazardsProgramFeed
+
+
 async def main() -> None:
-    async with ClientSession() as websession:    
+    async with ClientSession() as websession:
         # Home Coordinates: Latitude: 21.3, Longitude: -157.8
         # Feed: Past Day - All Earthquakes
         # Filter radius: 500 km
         # Filter minimum magnitude: 4.0
-        feed = UsgsEarthquakeHazardsProgramFeed(websession,
-                                                (21.3, -157.8),
-                                                'past_day_all_earthquakes',
-                                                filter_radius=5000, 
-                                                filter_minimum_magnitude=4.0)
+        feed = UsgsEarthquakeHazardsProgramFeed(
+            websession,
+            (21.3, -157.8),
+            "past_day_all_earthquakes",
+            filter_radius=5000,
+            filter_minimum_magnitude=4.0,
+        )
         status, entries = await feed.update()
         print(status)
         print(entries)
+
+
 asyncio.get_event_loop().run_until_complete(main())
 ```
 

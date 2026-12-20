@@ -101,8 +101,11 @@ class UsgsEarthquakeHazardsProgramFeed(
     ) -> datetime | None:
         """Determine latest (newest) entry from the filtered feed."""
         if feed_entries:
-            dates = sorted([entry.updated for entry in feed_entries], reverse=True)
-            return dates[0]
+            dates = sorted(
+                filter(None, [entry.updated for entry in feed_entries]), reverse=True
+            )
+            if dates:
+                return dates[0]
         return None
 
     def _extract_from_feed(self, feed: FeatureCollection) -> dict | None:

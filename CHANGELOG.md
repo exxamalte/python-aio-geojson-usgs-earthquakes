@@ -3,6 +3,8 @@
 ## Unreleased
 * Fixed `update_override` raising an error for any override other than `None`. A dict with a minimum magnitude is applied as before, and a `GeoJsonFeedFilterDefinition` now applies its radius.
 * Added `UsgsFeedFilterDefinition`, a filter definition with a minimum magnitude and a radius, for use with `update_override`.
+* Fixed the last timestamp calculation failing when some entries have no updated date.
+* Code quality: fixed `datetime` type annotations, updated the `time` and `updated` annotations to allow `None`, and applied ruff fixes.
 
 ## 2026.8.1 (12/08/2026)
 * Fixed trusted publishing workflow. 

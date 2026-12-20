@@ -14,7 +14,7 @@ from .feed import UsgsEarthquakeHazardsProgramFeed
 class UsgsEarthquakeHazardsProgramFeedManager(FeedManagerBase):
     """Feed Manager for USGS Earthquake Hazards Program feed."""
 
-    def __init__(
+    def __init__(  # noqa: PLR0917  # Positional parameters kept for compatibility.
         self,
         websession: ClientSession,
         generate_callback: Callable[[str], Awaitable[None]],
