@@ -4,6 +4,8 @@
 * Fixed `update_override` raising an error for any override other than `None`. A dict with a minimum magnitude is applied as before, and a `GeoJsonFeedFilterDefinition` now applies its radius.
 * Added `UsgsFeedFilterDefinition`, a filter definition with a minimum magnitude and a radius, for use with `update_override`.
 * Fixed the last timestamp calculation failing when some entries have no updated date.
+* Type hints: `_extract_from_feed` accepts a `Feature` or `FeatureCollection`, as in the parent library. The `attribution` of an entry can be `None`. mypy passes for the library.
+* Added mypy to the CI lint job and to the pre-commit hooks.
 * Code quality: fixed `datetime` type annotations, updated the `time` and `updated` annotations to allow `None`, and applied ruff fixes.
 
 ## 2026.8.1 (12/08/2026)

@@ -27,7 +27,10 @@ class UsgsEarthquakeHazardsProgramFeedEntry(FeedEntry):
     """USGS Earthquake Hazards Program feed entry."""
 
     def __init__(
-        self, home_coordinates: tuple[float, float], feature: Feature, attribution: str
+        self,
+        home_coordinates: tuple[float, float],
+        feature: Feature,
+        attribution: str | None,
     ):
         """Initialise this service."""
         super().__init__(home_coordinates, feature)
