@@ -9,7 +9,7 @@ from aio_geojson_client.exceptions import GeoJsonException
 from aio_geojson_client.feed import GeoJsonFeed
 from aio_geojson_client.filter_definition import GeoJsonFeedFilterDefinition
 from aiohttp import ClientSession
-from geojson import FeatureCollection
+from geojson import Feature, FeatureCollection
 
 from .consts import ATTR_ATTRIBUTION, ATTR_TITLE, FILTER_MINIMUM_MAGNITUDE, URLS
 from .feed_entry import UsgsEarthquakeHazardsProgramFeedEntry
@@ -49,14 +49,13 @@ class UsgsEarthquakeHazardsProgramFeed(
         return f"<{self.__class__.__name__}(home={self._home_coordinates}, url={self._url}, radius={self._filter_radius}, magnitude={self._filter_minimum_magnitude})>"
 
     def _new_entry(
-        self, home_coordinates: tuple[float, float], feature, global_data: dict
+        self,
+        home_coordinates: tuple[float, float],
+        feature: Feature,
+        global_data: dict | None,
     ) -> UsgsEarthquakeHazardsProgramFeedEntry:
         """Generate a new entry."""
-        attribution = (
-            None
-            if not global_data and ATTR_ATTRIBUTION not in global_data
-            else global_data[ATTR_ATTRIBUTION]
-        )
+        attribution = (global_data or {}).get(ATTR_ATTRIBUTION)
         return UsgsEarthquakeHazardsProgramFeedEntry(
             home_coordinates, feature, attribution
         )
@@ -108,7 +107,7 @@ class UsgsEarthquakeHazardsProgramFeed(
                 return dates[0]
         return None
 
-    def _extract_from_feed(self, feed: FeatureCollection) -> dict | None:
+    def _extract_from_feed(self, feed: Feature | FeatureCollection) -> dict | None:
         """Extract global metadata from feed."""
         global_data = {}
         title = self._search_in_metadata(feed, ATTR_TITLE)
