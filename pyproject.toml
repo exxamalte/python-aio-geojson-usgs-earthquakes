@@ -166,7 +166,6 @@ testpaths = [
 python_version = "3.11"
 
 [[tool.mypy.overrides]]
-# geojson and aio_geojson_client don't ship type hints in their released versions.
-# Remove aio_geojson_client here once a release with py.typed is used.
-module = ["geojson.*", "aio_geojson_client.*"]
+# geojson doesn't ship type hints in its released versions.
+module = ["geojson.*"]
 ignore_missing_imports = true
