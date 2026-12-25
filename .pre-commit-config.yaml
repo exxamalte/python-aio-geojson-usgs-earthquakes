@@ -14,6 +14,6 @@ repos:
       - id: mypy
         files: ^aio_geojson_usgs_earthquakes/
         additional_dependencies:
-          - aio-geojson-client>=2026.6.0
+          - aio-geojson-client>=2026.12.0
           - aiohttp>=3.7.4,<4
           - geojson>=3.3.0
