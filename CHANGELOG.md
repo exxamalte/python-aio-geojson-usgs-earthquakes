@@ -7,6 +7,8 @@
 * Fixed the last timestamp calculation failing when some entries have no updated date.
 * Type hints: `_extract_from_feed` accepts a `Feature` or `FeatureCollection`, as in the parent library. The `attribution` of an entry can be `None`. mypy passes for the library.
 * Added mypy to the CI lint job and to the pre-commit hooks.
+* README updated: status codes (`OK_NO_DATA` for HTTP 304, `ERROR` for non-GeoJSON responses), filter overrides with `update_override` and `UsgsFeedFilterDefinition`, and a geometry note.
+* README example: the radius is now 500 km, matching its comment (it was `5000`). The deprecated `asyncio.get_event_loop()` call is replaced by `asyncio.run()`.
 * Publishing to PyPI now runs the full CI workflow (lint and tests on all supported Python versions) first, and only publishes if it passes. The release tag must also match the version in `pyproject.toml`.
 * Tests no longer use the deprecated `loop` argument of `ClientSession`. A coverage gate of 95% is enforced in `.coveragerc`.
 * Code quality: fixed `datetime` type annotations, updated the `time` and `updated` annotations to allow `None`, and applied ruff fixes.
